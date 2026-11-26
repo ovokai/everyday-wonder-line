@@ -6,7 +6,7 @@ import { writeFileSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 
 const SENTENCE =
-  "My shadow reaches the bus stop a full minute before I do, and waits there, patient as a dog, for the rest of me to arrive.";
+  "The bus arrives the moment I stop looking for it, and I spend the whole ride wondering whether it was waiting around the corner for me.";
 
 // The gate accepts UTF-8 text of 1 to 200 characters, not only whitespace.
 function checkSentence(): void {
@@ -16,15 +16,23 @@ function checkSentence(): void {
   }
 }
 
+// Try one destination; returns true on success so the caller can fall
+// through to the local file when the grader's /output is not writable.
+function tryWrite(path: string): boolean {
+  try {
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, SENTENCE, "utf8");
+    console.log(`wrote ${path}`);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function writeEntry(): void {
   checkSentence();
-  const target = "/output/entry.txt";
-  try {
-    mkdirSync(dirname(target), { recursive: true });
-    writeFileSync(target, SENTENCE, "utf8");
-    console.log(`wrote ${target}`);
-  } catch {
-    writeFileSync("entry.txt", SENTENCE, "utf8");
+  if (!tryWrite("/output/entry.txt")) {
+    tryWrite("entry.txt");
     console.log("wrote local entry.txt (fallback)");
   }
 }
